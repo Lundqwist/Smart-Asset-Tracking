@@ -4,14 +4,14 @@
 // The "shell" of the program. Program.cs starts this class, and it controls
 // the overall flow:
 //
-//   1. Connect to SQL Server, create or upgrade the database (migrations)
+//   1. Connect to MySQL, create or upgrade the database (migrations)
 //      and add demo data.
 //   2. Show the login screen.
 //   3. Show the main menu until the user logs out or exits.
 //   4. Logged out? Go back to step 2. Exit? Say goodbye and stop.
 // ============================================================================
 
-using Microsoft.Data.SqlClient;
+using MySql.Data.MySqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SmartAssetTracking.Data;
@@ -77,7 +77,7 @@ public class Application(
         {
             // Status() shows a spinning animation with a message while the slow work runs.
             // "async ctx => { ... }" is an async lambda. ctx lets us change the message.
-            await AnsiConsole.Status().Spinner(Spinner.Known.Dots).StartAsync("Connecting to SQL Server...", async ctx =>
+            await AnsiConsole.Status().Spinner(Spinner.Known.Dots).StartAsync("Connecting to MySQL...", async ctx =>
             {
                 await using var db = await contextFactory.CreateDbContextAsync();
                 ctx.Status("Applying database migrations...");
@@ -96,13 +96,13 @@ public class Application(
             return true;
         }
         // "when (...)" is an exception filter: only catch these specific database-related errors.
-        catch (Exception ex) when (ex is SqlException or InvalidOperationException or DbUpdateException)
+        catch (Exception ex) when (ex is MySqlException or InvalidOperationException or DbUpdateException)
         {
             logger.LogCritical(ex, "Could not initialize the database");
             ConsoleUi.Error("Could not connect to or create the database.");
             AnsiConsole.MarkupLine($"[grey]{Markup.Escape(ex.Message)}[/]");
-            AnsiConsole.MarkupLine("\n[yellow]Check that SQL Server Express is running and that the connection string in " +
-                                   "[bold]appsettings.json[/] is correct (default: Server=.\\SQLEXPRESS).[/]");
+            AnsiConsole.MarkupLine("\n[yellow]Check that MySQL (service MySQL80) is running and that the connection string in " +
+                                   "[bold]user secrets[/] is correct (run dotnet user-secrets list in src/SmartAssetTracking).[/]");
             ConsoleUi.Pause();
             return false;
         }

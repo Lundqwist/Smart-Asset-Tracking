@@ -60,11 +60,13 @@ Console.Title = ConsoleUi.AppTitle;
 // Settings are read from several sources. Later sources override earlier ones:
 //   appsettings.json        - the default settings (in the repository)
 //   appsettings.Local.json  - your own personal overrides (optional, not committed to git)
+//   user secrets            - the MySQL connection string (dotnet user-secrets, never in the repo)
 //   environment variables   - e.g. SMARTASSET_ConnectionStrings__DefaultConnection
 var configuration = new ConfigurationBuilder()
     .SetBasePath(AppContext.BaseDirectory)  // the folder where the .exe is
     .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
     .AddJsonFile("appsettings.Local.json", optional: true) // personal overrides, not committed
+    .AddUserSecrets(typeof(Program).Assembly, optional: true) // the MySQL connection string
     .AddEnvironmentVariables(prefix: "SMARTASSET_")
     .Build();
 

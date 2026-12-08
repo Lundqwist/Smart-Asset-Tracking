@@ -5,7 +5,7 @@
 // command-line tool "dotnet ef" (for example "dotnet ef migrations add ...").
 // The tool needs to create an AppDbContext to look at our model, but it doesn't
 // start our Program.cs, so this class tells it how to build one: read the
-// connection string from appsettings.json and use SQL Server.
+// connection string from user secrets (or an environment variable) and use MySQL.
 // ============================================================================
 
 using Microsoft.EntityFrameworkCore;
@@ -26,11 +26,13 @@ public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<AppDbConte
         var configuration = new ConfigurationBuilder()
             .SetBasePath(Directory.GetCurrentDirectory())
             .AddJsonFile("appsettings.json", optional: false)
+            .AddUserSecrets(typeof(DesignTimeDbContextFactory).Assembly, optional: true)
+            .AddEnvironmentVariables(prefix: "SMARTASSET_")
             .Build();
 
         // "var" lets the compiler work out the type for us (here DbContextOptions<AppDbContext>).
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseSqlServer(configuration.GetConnectionString("DefaultConnection"))
+            .UseMySQL(configuration.GetConnectionString("DefaultConnection") ?? "Server=127.0.0.1;Database=smart_asset_tracking;")
             .Options;
 
         return new AppDbContext(options);

@@ -13,7 +13,7 @@
 //   5. repeats until the user picks "Back"
 // ============================================================================
 
-using Microsoft.Data.SqlClient;
+using MySql.Data.MySqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SmartAssetTracking.Helpers;
@@ -103,9 +103,9 @@ public class MenuRunner(UserSession session, ILogger<MenuRunner> logger)
             logger.LogError(ex, "Database update failed");
             ConsoleUi.Error("The database rejected the change: " + (ex.InnerException?.Message ?? ex.Message));
         }
-        catch (SqlException ex)
+        catch (MySqlException ex)
         {
-            // SQL Server problem (e.g. the server stopped).
+            // MySQL problem (e.g. the server stopped).
             logger.LogError(ex, "Database error");
             ConsoleUi.Error("A database error occurred: " + ex.Message);
         }

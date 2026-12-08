@@ -2,7 +2,7 @@
 // AppDbContext.cs
 // ----------------------------------------------------------------------------
 // The DbContext is the heart of Entity Framework Core. It is the "bridge"
-// between our C# classes and the SQL Server database:
+// between our C# classes and the MySQL database:
 //
 //   * Each DbSet<T> property represents one table (Assets, Offices, ...).
 //   * OnModelCreating describes the details EF Core can't guess by itself:
@@ -72,7 +72,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.Ignore(a => a.TypeName);
             entity.Ignore(a => a.DisplayName);
 
-            // Column rules. HasMaxLength(50) becomes nvarchar(50) in SQL Server.
+            // Column rules. HasMaxLength(50) becomes varchar(50) in MySQL.
             // IsRequired() means the column can't be NULL (the value must exist).
             entity.Property(a => a.Brand).HasMaxLength(50).IsRequired();
             entity.Property(a => a.ModelName).HasMaxLength(100).IsRequired();

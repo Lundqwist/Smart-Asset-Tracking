@@ -1,12 +1,14 @@
 // ============================================================================
-// SqlServerIntegrationTests.cs - one test against a REAL SQL Server database
+// MySqlIntegrationTests.cs - one test against a REAL MySQL database
 // ----------------------------------------------------------------------------
 // A "unit test" checks one piece in isolation (with the fake InMemory database).
 // An "integration test" checks that pieces work TOGETHER with real systems.
-// This test creates a temporary database on SQL Server Express, runs the real
+// This test creates a temporary database on the local MySQL server, runs the real
 // migrations, tests the queries and CRUD, and deletes the database afterwards.
 //
-// It is skipped by default, because it needs SQL Server installed. To run it:
+// It is skipped by default, because it needs MySQL and a login. To run it, give it
+// a connection string WITHOUT a database name (the test adds its own):
+//     $env:SMARTASSET_SQL_CONNECTION = "Server=127.0.0.1;Port=3306;User ID=dev_app;Password=..."
 //     $env:SMARTASSET_SQL_TESTS = "1"; dotnet test
 // ============================================================================
 
@@ -18,28 +20,30 @@ namespace SmartAssetTracking.Tests;
 
 /// <summary>
 /// Runs only when the environment variable SMARTASSET_SQL_TESTS=1 is set.
-/// Creates a throw-away database on SQL Server Express, applies the migrations and checks
+/// Creates a throw-away database on MySQL, applies the migrations and checks
 /// that all LINQ queries translate to SQL. The database is dropped afterwards.
 /// </summary>
-public sealed class SqlServerFactAttribute : FactAttribute
+public sealed class MySqlFactAttribute : FactAttribute
 {
-    public SqlServerFactAttribute()
+    public MySqlFactAttribute()
     {
         if (Environment.GetEnvironmentVariable("SMARTASSET_SQL_TESTS") != "1")
-            Skip = "Set SMARTASSET_SQL_TESTS=1 to run SQL Server integration tests.";
+            Skip = "Set SMARTASSET_SQL_TESTS=1 to run the MySQL integration test.";
+        else if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("SMARTASSET_SQL_CONNECTION")))
+            Skip = "Set SMARTASSET_SQL_CONNECTION to a MySQL connection string without a database name.";
     }
 }
 
-public class SqlServerIntegrationTests
+public class MySqlIntegrationTests
 {
     private static string ConnectionString =>
-        Environment.GetEnvironmentVariable("SMARTASSET_SQL_CONNECTION")
-        ?? $@"Server=.\SQLEXPRESS;Database=SmartAssetTracking_Test_{Guid.NewGuid():N};Trusted_Connection=True;TrustServerCertificate=True";
+        Environment.GetEnvironmentVariable("SMARTASSET_SQL_CONNECTION")!.TrimEnd(';')
+        + $";Database=smart_asset_tracking_test_{Guid.NewGuid():N}";
 
-    [SqlServerFact]
-    public async Task Migrations_seed_and_queries_work_on_sql_server()
+    [MySqlFact]
+    public async Task Migrations_seed_and_queries_work_on_mysql()
     {
-        await using var host = await TestHost.CreateAsync(seed: true, sqlServerConnectionString: ConnectionString);
+        await using var host = await TestHost.CreateAsync(seed: true, mySqlConnectionString: ConnectionString);
         var assets = host.Get<IAssetService>();
 
         Assert.Equal(20, (await assets.GetAllSortedAsync()).Count);

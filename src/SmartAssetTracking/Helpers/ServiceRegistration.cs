@@ -37,7 +37,7 @@ namespace SmartAssetTracking.Helpers;
 public static class ServiceRegistration
 {
     /// <param name="configureDatabase">
-    /// Optional override of the database provider (used by the unit tests). Defaults to SQL Server.
+    /// Optional override of the database provider (used by the unit tests). Defaults to MySQL.
     /// </param>
     // An extension method on IServiceCollection, so Program.cs can write services.AddSmartAssetTracking(configuration).
     // Action<DbContextOptionsBuilder> is a "delegate": a parameter that holds a piece of code (a function).
@@ -45,14 +45,13 @@ public static class ServiceRegistration
         Action<DbContextOptionsBuilder>? configureDatabase = null)
     {
         // "??=" means "if it is null, give it this value". If the caller (the tests)
-        // didn't pass a database setup, we use SQL Server with the connection string from appsettings.json.
+        // didn't pass a database setup, we use MySQL with the connection string from user secrets.
         configureDatabase ??= options =>
         {
             var connectionString = configuration.GetConnectionString("DefaultConnection")
-                                   ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is missing in appsettings.json.");
+                                   ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is missing. In src/SmartAssetTracking run: dotnet user-secrets set \"ConnectionStrings:DefaultConnection\" \"Server=127.0.0.1;Port=3306;Database=smart_asset_tracking;User ID=dev_app;Password=...;\"");
 
-            // EnableRetryOnFailure: if SQL Server has a short hiccup, try again up to 3 times.
-            options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure(3));
+            options.UseMySQL(connectionString);
         };
 
         // Configuration sections bound to strongly typed options.

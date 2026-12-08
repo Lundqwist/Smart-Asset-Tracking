@@ -48,7 +48,7 @@ public class DbSeeder(IDbContextFactory<AppDbContext> contextFactory, TimeProvid
                 new Employee { FullName = "Lukas Becker", Department = "Engineering", Email = "lukas.becker@smartasset.example" },
                 new Employee { FullName = "Elif Yilmaz", Department = "Marketing", Email = "elif.yilmaz@smartasset.example" });
 
-            // ...until SaveChangesAsync, which sends the INSERT statements to SQL Server.
+            // ...until SaveChangesAsync, which sends the INSERT statements to MySQL.
             await db.SaveChangesAsync(ct);
             logger.LogInformation("Seeded employees");
         }

@@ -27,7 +27,7 @@ public static class ConsoleUi
         // FigletText draws big letters made of characters.
         AnsiConsole.Write(new FigletText("Asset Tracker").Color(Color.Aqua).Centered());
         // A Rule is a horizontal line with optional text in it.
-        AnsiConsole.Write(new Rule($"[grey]{AppTitle} · Entity Framework Core · SQL Server Express[/]").RuleStyle("grey").Centered());
+        AnsiConsole.Write(new Rule($"[grey]{AppTitle} · Entity Framework Core · MySQL[/]").RuleStyle("grey").Centered());
         AnsiConsole.WriteLine();
     }
 

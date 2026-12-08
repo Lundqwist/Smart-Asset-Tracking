@@ -1,6 +1,6 @@
 # Smart Asset Tracking
 
-A menu-driven **C# / .NET 10 console application** for tracking company assets (laptops, desktops, phones, tablets and office equipment) across global offices. It uses **Entity Framework Core 10** with **SQL Server Express**.
+A menu-driven **C# / .NET 10 console application** for tracking company assets (laptops, desktops, phones, tablets and office equipment) across global offices. It uses **Entity Framework Core 10** with **MySQL 8**.
 
 The full-screen console UI is built with [Spectre.Console]: arrow-key menus, coloured tables, panels and bar charts.
 
@@ -22,7 +22,9 @@ The full-screen console UI is built with [Spectre.Console]: arrow-key menus, col
 
 ### Requirements
 * [.NET 10 SDK](https://dotnet.microsoft.com/download)
-* SQL Server Express. The default instance name is `.\SQLEXPRESS`, but any SQL Server works if you change the connection string.
+* MySQL 8 (for example MySQL Community Server on `127.0.0.1:3306`) and a MySQL user that may create the `smart_asset_tracking` database.
+* The connection string in user secrets (it holds the password, so it is never committed). In `src/SmartAssetTracking`:
+  `dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=127.0.0.1;Port=3306;Database=smart_asset_tracking;User ID=dev_app;Password=..."`
 
 ### Run
 
@@ -53,7 +55,7 @@ Passwords are stored as salted PBKDF2-SHA256 hashes.
 
 | Section | Purpose |
 |---|---|
-| `ConnectionStrings:DefaultConnection` | SQL Server connection string |
+| `ConnectionStrings:DefaultConnection` | MySQL connection string (set in user secrets, not in this file) |
 | `Lifecycle` | Lifetime (3 years), YELLOW / RED thresholds in months, maintenance "due soon" window |
 | `Currency` | Reporting currency, fixed USD exchange rates, symbols, formatting culture, live-rate API URL |
 | `App` | Page size, export folder, log folder, maximum login attempts |
@@ -73,13 +75,14 @@ dotnet ef database update
 
 ```powershell
 dotnet test                                   # unit and UI tests (EF Core InMemory)
-$env:SMARTASSET_SQL_TESTS = "1"; dotnet test  # also runs the SQL Server integration test
+$env:SMARTASSET_SQL_CONNECTION = "Server=127.0.0.1;Port=3306;User ID=dev_app;Password=..."
+$env:SMARTASSET_SQL_TESTS = "1"; dotnet test  # also runs the MySQL integration test
 ```
 
 The suite has 54 tests:
 * Unit tests for lifecycle rules, currency conversion, validation, CRUD, search, reports, export, authentication and input parsing.
 * Scripted UI tests that drive the real menus through `Spectre.Console.Testing`.
-* An opt-in integration test that runs the migrations and every LINQ query against a temporary SQL Server database.
+* An opt-in integration test that runs the migrations and every LINQ query against a temporary MySQL database.
 
 ## Features by level
 

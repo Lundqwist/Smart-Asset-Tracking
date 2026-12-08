@@ -9,7 +9,7 @@
 // This class builds the REAL application (the same services, repositories
 // and rules) with two differences, so the tests are fast and repeatable:
 //   1. The database is EF Core's "InMemory" database: a fake database that
-//      lives in memory and is thrown away after each test. SQL Server isn't needed.
+//      lives in memory and is thrown away after each test. MySQL isn't needed.
 //   2. "Today" is always 2026-06-15 (FixedTimeProvider), so lifecycle results
 //      such as YELLOW or RED never change depending on the day the tests run.
 // ============================================================================
@@ -46,9 +46,9 @@ public sealed class TestHost : IAsyncDisposable
         _deleteDatabaseOnDispose = deleteDatabaseOnDispose;
     }
 
-    /// <param name="sqlServerConnectionString">When set, runs against a real SQL Server database using migrations.</param>
+    /// <param name="mySqlConnectionString">When set, runs against a real MySQL database using migrations.</param>
     public static async Task<TestHost> CreateAsync(UserRole? signedInAs = UserRole.Admin, bool seed = false,
-        string? sqlServerConnectionString = null)
+        string? mySqlConnectionString = null)
     {
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
@@ -70,16 +70,16 @@ public sealed class TestHost : IAsyncDisposable
             .AddLogging(b => b.SetMinimumLevel(LogLevel.Warning))
             .AddSmartAssetTracking(configuration, options =>
             {
-                if (sqlServerConnectionString is null) options.UseInMemoryDatabase(databaseName);
-                else options.UseSqlServer(sqlServerConnectionString);
+                if (mySqlConnectionString is null) options.UseInMemoryDatabase(databaseName);
+                else options.UseMySQL(mySqlConnectionString);
             });
         services.AddSingleton<TimeProvider>(new FixedTimeProvider(Today));
 
-        var host = new TestHost(services.BuildServiceProvider(), deleteDatabaseOnDispose: sqlServerConnectionString is not null);
+        var host = new TestHost(services.BuildServiceProvider(), deleteDatabaseOnDispose: mySqlConnectionString is not null);
 
         await using (var db = await host.Get<IDbContextFactory<AppDbContext>>().CreateDbContextAsync())
         {
-            if (sqlServerConnectionString is null)
+            if (mySqlConnectionString is null)
                 await db.Database.EnsureCreatedAsync(); // applies HasData (the four offices)
             else
                 await db.Database.MigrateAsync();       // exercises the real migrations

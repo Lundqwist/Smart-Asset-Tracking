@@ -71,7 +71,7 @@ public class EmployeeRepository(IDbContextFactory<AppDbContext> contextFactory) 
     {
         await using var db = await contextFactory.CreateDbContextAsync(ct);
         // Load assigned assets so EF also clears the foreign keys for providers without SET NULL support.
-        // SQL Server already sets EmployeeId to NULL by itself (ON DELETE SET NULL), but loading
+        // MySQL already sets EmployeeId to NULL by itself (ON DELETE SET NULL), but loading
         // the assets makes EF Core do it too. That way it also works with the in-memory test database.
         var existing = await db.Employees.Include(e => e.AssignedAssets).FirstOrDefaultAsync(e => e.Id == id, ct);
         if (existing is null)
